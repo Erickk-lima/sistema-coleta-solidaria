@@ -1,2 +1,0 @@
--- AlterTable
-ALTER TABLE `usuarios` ADD COLUMN `pontos` INTEGER NOT NULL DEFAULT 0;
