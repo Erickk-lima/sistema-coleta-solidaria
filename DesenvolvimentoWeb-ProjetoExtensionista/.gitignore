@@ -1,0 +1,41 @@
+
+# Dependências
+node_modules/
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Build
+dist/
+build/
+coverage/
+
+# Cache
+.cache/
+.tmp/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+
+# Prisma
+# NÃO ignorar prisma/schema.prisma
+# NÃO ignorar prisma/migrations/
+
+# Arquivos temporários
+*.tmp
+*.bak
