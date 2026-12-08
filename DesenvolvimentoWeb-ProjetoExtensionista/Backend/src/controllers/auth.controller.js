@@ -161,3 +161,19 @@ export async function perfilAtual(req, res) {
     });
   }
 }
+
+export async function ranking(req, res) {
+  try {
+    const [linhas] = await pool.query(
+        `SELECT u.id, u.nome, m.pontos, m.impacto
+            FROM moradores m 
+            JOIN usuarios u ON u.id = m.usuario_id
+            ORDER BY m.pontos DESC, m.impacto DESC
+            LIMIT 50`
+    )
+    res.json(linhas)
+  } catch (erro) {
+    console.log(erro);
+    res.status(500).json({error: 'Erro ao gerar ranking'});
+  }
+}
