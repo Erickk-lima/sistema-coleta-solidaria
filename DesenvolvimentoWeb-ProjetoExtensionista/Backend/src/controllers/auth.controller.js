@@ -162,18 +162,26 @@ export async function perfilAtual(req, res) {
   }
 }
 
-export async function ranking(req, res) {
+export async function ranking(req, res){
   try {
-    const [linhas] = await pool.query(
-        `SELECT u.id, u.nome, m.pontos, m.impacto
-            FROM moradores m 
-            JOIN usuarios u ON u.id = m.usuario_id
-            ORDER BY m.pontos DESC, m.impacto DESC
-            LIMIT 50`
-    )
-    res.json(linhas)
-  } catch (erro) {
-    console.log(erro);
-    res.status(500).json({error: 'Erro ao gerar ranking'});
+    const moradores = await prisma.morador.findMany({
+      orderBy: [{ pontos: 'desc'} {impacto: 'desc'}],
+      take: 50,
+      select: {
+        pontos: true,
+        impacto: true,
+        usuario: {select: {id: true, nome: true}},
+      },
+    })
+    const resposta = moradores.map(m => ({
+      id: m.usuario.id,
+      nome: m.usuario.nome,
+      pontos: m.pontos,
+      impacto: m.impacto,
+    }))
+    res.json(resposta);
+  } catch (error) {
+    console.log(error)
+    return res.status(500).json({erro: 'Erro ao gerar o ranking'})
   }
 }
