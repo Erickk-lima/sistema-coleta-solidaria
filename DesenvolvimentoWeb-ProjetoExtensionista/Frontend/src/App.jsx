@@ -3,8 +3,8 @@ import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './Components/ProtectedRoute';
 import { Login } from './Pages/Login';
 import { Cadastro } from './Pages/Cadastro';
-import { MoradorPerfil } from './Pages/MoradorPerfil.jsx';
-import { CatadorPerfil } from './Pages/CatadorPerfil.jsx';
+import { MoradorDashboard } from './Pages/MoradorDashboard';
+import { CatadorDashboard } from './Pages/CatadorDashboard';
 
 export default function App() {
   return (
@@ -19,7 +19,7 @@ export default function App() {
             path="/morador"
             element={
               <ProtectedRoute perfisPermitidos={['MORADOR']}>
-                <MoradorPerfil />
+                <MoradorDashboard />
               </ProtectedRoute>
             }
           />
@@ -28,7 +28,7 @@ export default function App() {
             path="/catador"
             element={
               <ProtectedRoute perfisPermitidos={['CATADOR']}>
-                <CatadorPerfil />
+                <CatadorDashboard />
               </ProtectedRoute>
             }
           />

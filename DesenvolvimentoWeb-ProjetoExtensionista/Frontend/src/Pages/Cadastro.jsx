@@ -31,66 +31,75 @@ export function Cadastro() {
   }
 
   return (
-    <main className="container">
-      <h1>Cadastro — Coleta Solidária</h1>
-
-      {erro && <p role="alert">{erro}</p>}
-
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="nome">Nome</label>
-          <input
-            id="nome"
-            type="text"
-            value={nome}
-            onChange={(e) => setNome(e.target.value)}
-            required
-          />
+    <div className="auth-wrapper">
+      <div className="auth-card">
+        <div className="auth-header">
+          <div className="auth-logo">🌱</div>
+          <h1>Criar Conta</h1>
+          <p>Escolha seu perfil para começar</p>
         </div>
 
-        <div>
-          <label htmlFor="email">E-mail</label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </div>
+        {erro && <div className="alert alert-error" role="alert">{erro}</div>}
 
-        <div>
-          <label htmlFor="senha">Senha (mín. 6 caracteres)</label>
-          <input
-            id="senha"
-            type="password"
-            minLength={6}
-            value={senha}
-            onChange={(e) => setSenha(e.target.value)}
-            required
-          />
-        </div>
+        <form className="form-stack" onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label htmlFor="nome">Nome completo</label>
+            <input
+              id="nome"
+              type="text"
+              placeholder="Ex.: Maria Silva"
+              value={nome}
+              onChange={(e) => setNome(e.target.value)}
+              required
+            />
+          </div>
 
-        <div>
-          <label htmlFor="perfil">Perfil</label>
-          <select
-            id="perfil"
-            value={perfil}
-            onChange={(e) => setPerfil(e.target.value)}
-          >
-            <option value="MORADOR">Morador</option>
-            <option value="CATADOR">Catador</option>
-          </select>
-        </div>
+          <div className="form-group">
+            <label htmlFor="email">E-mail</label>
+            <input
+              id="email"
+              type="email"
+              placeholder="seuemail@exemplo.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
 
-        <button type="submit" disabled={carregando}>
-          {carregando ? 'Cadastrando...' : 'Cadastrar'}
-        </button>
-      </form>
+          <div className="form-group">
+            <label htmlFor="senha">Senha (mínimo 6 caracteres)</label>
+            <input
+              id="senha"
+              type="password"
+              minLength={6}
+              placeholder="••••••••"
+              value={senha}
+              onChange={(e) => setSenha(e.target.value)}
+              required
+            />
+          </div>
 
-      <p>
-        Já tem conta? <Link to="/login">Entrar</Link>
-      </p>
-    </main>
+          <div className="form-group">
+            <label htmlFor="perfil">Como deseja atuar?</label>
+            <select
+              id="perfil"
+              value={perfil}
+              onChange={(e) => setPerfil(e.target.value)}
+            >
+              <option value="MORADOR">Morador — Quero descartar recicláveis</option>
+              <option value="CATADOR">Catador — Realizo coleta e triagem</option>
+            </select>
+          </div>
+
+          <button type="submit" className="btn btn-primary btn-full" disabled={carregando}>
+            {carregando ? 'Cadastrando...' : 'Finalizar cadastro'}
+          </button>
+        </form>
+
+        <p className="auth-footer">
+          Já possui cadastro? <Link to="/login">Fazer login</Link>
+        </p>
+      </div>
+    </div>
   );
 }

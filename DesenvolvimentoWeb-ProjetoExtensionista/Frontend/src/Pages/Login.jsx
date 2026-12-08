@@ -21,11 +21,9 @@ export function Login() {
 
     try {
       const usuarioLogado = await login(email, senha);
-      if (usuarioLogado.perfil === 'CATADOR') {
-        navigate('/catador', { replace: true });
-      } else {
-        navigate('/morador', { replace: true });
-      }
+      navigate(usuarioLogado.perfil === 'CATADOR' ? '/catador' : '/morador', {
+        replace: true
+      });
     } catch (err) {
       setErro(err.message);
     } finally {
@@ -34,43 +32,51 @@ export function Login() {
   }
 
   return (
-    <main className="container">
-      <h1>Login — Coleta Solidária</h1>
-
-      {avisoCadastro && <p>{avisoCadastro}</p>}
-      {erro && <p role="alert">{erro}</p>}
-
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="email">E-mail</label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+    <div className="auth-wrapper">
+      <div className="auth-card">
+        <div className="auth-header">
+          <div className="auth-logo">♻️</div>
+          <h1>Coleta Solidária</h1>
+          <p>Conectando Fortaleza à reciclagem consciente</p>
         </div>
 
-        <div>
-          <label htmlFor="senha">Senha</label>
-          <input
-            id="senha"
-            type="password"
-            value={senha}
-            onChange={(e) => setSenha(e.target.value)}
-            required
-          />
-        </div>
+        {avisoCadastro && <div className="alert alert-success">{avisoCadastro}</div>}
+        {erro && <div className="alert alert-error" role="alert">{erro}</div>}
 
-        <button type="submit" disabled={carregando}>
-          {carregando ? 'Entrando...' : 'Entrar'}
-        </button>
-      </form>
+        <form className="form-stack" onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label htmlFor="email">E-mail</label>
+            <input
+              id="email"
+              type="email"
+              placeholder="seuemail@exemplo.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
 
-      <p>
-        Ainda não tem conta? <Link to="/cadastro">Cadastre-se</Link>
-      </p>
-    </main>
+          <div className="form-group">
+            <label htmlFor="senha">Senha</label>
+            <input
+              id="senha"
+              type="password"
+              placeholder="••••••••"
+              value={senha}
+              onChange={(e) => setSenha(e.target.value)}
+              required
+            />
+          </div>
+
+          <button type="submit" className="btn btn-primary btn-full" disabled={carregando}>
+            {carregando ? 'Entrando...' : 'Entrar na plataforma'}
+          </button>
+        </form>
+
+        <p className="auth-footer">
+          Ainda não tem conta? <Link to="/cadastro">Cadastre-se agora</Link>
+        </p>
+      </div>
+    </div>
   );
 }
