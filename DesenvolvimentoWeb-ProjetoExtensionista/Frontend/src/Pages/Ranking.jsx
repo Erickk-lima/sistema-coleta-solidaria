@@ -22,7 +22,7 @@ export default function Ranking() {
                 {moradores.map((m, i) => (
                     <tr key={m.id}>
                         <td>{i + 1}</td>
-                        <td>{m.name}</td>
+                        <td>{m.nome}</td>
                         <td>{m.pontos}</td>
                         <td>{m.impacto}</td>
                     </tr>
