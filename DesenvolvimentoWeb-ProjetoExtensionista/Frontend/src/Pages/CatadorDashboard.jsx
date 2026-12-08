@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
   buscarColetasDisponiveis,
@@ -120,6 +120,9 @@ export function CatadorDashboard() {
             <span>Coleta Solidária</span>
           </div>
           <div className="user-bar">
+            <Link className="btn btn-outline" to="/educacao">
+                  ♻️ Guia, Ecopontos & IA
+            </Link>
             <span className="role-pill">CATADOR</span>
             <span>{usuario?.nome}</span>
             <button type="button" className="btn btn-outline" onClick={handleLogout}>

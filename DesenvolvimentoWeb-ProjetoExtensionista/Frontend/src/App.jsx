@@ -5,6 +5,7 @@ import { Login } from './Pages/Login';
 import { Cadastro } from './Pages/Cadastro';
 import { MoradorDashboard } from './Pages/MoradorDashboard';
 import { CatadorDashboard } from './Pages/CatadorDashboard';
+import { EducacaoIA } from './Pages/EducacaoIA';
 
 export default function App() {
   return (
@@ -29,6 +30,15 @@ export default function App() {
             element={
               <ProtectedRoute perfisPermitidos={['CATADOR']}>
                 <CatadorDashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/educacao"
+            element={
+              <ProtectedRoute perfisPermitidos={['MORADOR', 'CATADOR']}>
+                <EducacaoIA />
               </ProtectedRoute>
             }
           />

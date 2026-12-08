@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
   agendarColeta,
   buscarMinhasColetas,
   cancelarColetaPorId
 } from '../services/coletaService';
+import {
+  buscarMeuImpacto,
+  buscarRankingMoradores
+} from '../services/impactoService';
 
 const OPCOES_MATERIAIS = [
   { value: 'PLASTICO', label: 'Plástico' },
@@ -33,16 +37,25 @@ export function MoradorDashboard() {
   const [materiais, setMateriais] = useState([]);
 
   const [coletas, setColetas] = useState([]);
+  const [impacto, setImpacto] = useState(null);
+  const [ranking, setRanking] = useState([]);
+
   const [carregandoLista, setCarregandoLista] = useState(true);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
   const [sucesso, setSucesso] = useState('');
 
-  async function carregarColetas() {
+  async function carregarTudo() {
     setCarregandoLista(true);
     try {
-      const data = await buscarMinhasColetas(token);
-      setColetas(data.coletas || []);
+      const [resColetas, resImpacto, resRanking] = await Promise.all([
+        buscarMinhasColetas(token),
+        buscarMeuImpacto(token),
+        buscarRankingMoradores(token)
+      ]);
+      setColetas(resColetas.coletas || []);
+      setImpacto(resImpacto);
+      setRanking(resRanking.ranking || []);
     } catch (err) {
       setErro(err.message);
     } finally {
@@ -51,7 +64,7 @@ export function MoradorDashboard() {
   }
 
   useEffect(() => {
-    carregarColetas();
+    carregarTudo();
   }, []);
 
   function toggleMaterial(valor) {
@@ -82,7 +95,7 @@ export function MoradorDashboard() {
       setDataPreferida('');
       setHorarioPreferido('');
       setMateriais([]);
-      await carregarColetas();
+      await carregarTudo();
     } catch (err) {
       setErro(err.message);
     } finally {
@@ -96,7 +109,7 @@ export function MoradorDashboard() {
     try {
       await cancelarColetaPorId(id, token);
       setSucesso('Coleta cancelada.');
-      await carregarColetas();
+      await carregarTudo();
     } catch (err) {
       setErro(err.message);
     }
@@ -116,6 +129,9 @@ export function MoradorDashboard() {
             <span>Coleta Solidária</span>
           </div>
           <div className="user-bar">
+            <Link className="btn btn-outline" to="/educacao">
+                ♻️ Guia, Ecopontos & IA
+            </Link>
             <span className="role-pill">MORADOR</span>
             <span>{usuario?.nome}</span>
             <button type="button" className="btn btn-outline" onClick={handleLogout}>
@@ -128,11 +144,45 @@ export function MoradorDashboard() {
       <main className="container">
         <div className="page-header">
           <h1>Painel do Morador</h1>
-          <p>Agende retiradas de recicláveis e acompanhe o status das suas solicitações.</p>
+          <p>Agende retiradas, acompanhe seu impacto ambiental e suba no ranking da reciclagem.</p>
         </div>
 
         {erro && <div className="alert alert-error" role="alert">{erro}</div>}
         {sucesso && <div className="alert alert-success">{sucesso}</div>}
+
+        {/* RF12 & RF13 — Cards de Impacto Ambiental e Pontuação */}
+        <section className="impact-section">
+          <div className="impact-cards">
+            <div className="impact-card">
+              <div className="impact-card-label">Meus Pontos</div>
+              <div className="impact-card-value">{impacto?.morador?.pontos ?? 0} pts</div>
+              <div className="impact-card-sub">50 pts/coleta + 10 pts/kg</div>
+            </div>
+
+            <div className="impact-card">
+              <div className="impact-card-label">Material Reciclado</div>
+              <div className="impact-card-value">{impacto?.pesoTotalRecicladoKg ?? 0} kg</div>
+              <div className="impact-card-sub">{impacto?.coletasConcluidas ?? 0} coletas concluídas</div>
+            </div>
+
+            <div className="impact-card">
+              <div className="impact-card-label">CO₂ Evitado (Estimado)</div>
+              <div className="impact-card-value">{impacto?.co2EvitadoKg ?? 0} kg</div>
+              <div className="impact-card-sub">Equivalente em emissões evitadas</div>
+            </div>
+          </div>
+
+          {impacto?.detalhamentoPorMaterial &&
+            Object.keys(impacto.detalhamentoPorMaterial).length > 0 && (
+              <div className="tag-list" style={{ marginBottom: '1rem' }}>
+                {Object.entries(impacto.detalhamentoPorMaterial).map(([mat, dados]) => (
+                  <span key={mat} className="material-tag">
+                    {mat}: {dados.pesoKg} kg ({dados.co2EvitadoKg} kg CO₂ evitados)
+                  </span>
+                ))}
+              </div>
+            )}
+        </section>
 
         <div className="dashboard-grid dashboard-grid-2col">
           {/* Formulário de Agendamento */}
@@ -268,6 +318,57 @@ export function MoradorDashboard() {
             )}
           </section>
         </div>
+
+        {/* RF14 — Ranking dos Moradores */}
+        <section className="card" style={{ marginTop: '1.5rem' }}>
+          <h2 className="card-title">
+            <span>Ranking de Moradores</span>
+            <span className="role-pill">Top {ranking.length}</span>
+          </h2>
+
+          {ranking.length === 0 ? (
+            <div className="empty-state">Nenhum morador pontuou ainda.</div>
+          ) : (
+            <div style={{ overflowX: 'auto' }}>
+              <table className="ranking-table">
+                <thead>
+                  <tr>
+                    <th>Posição</th>
+                    <th>Morador</th>
+                    <th>Coletas</th>
+                    <th>Reciclado</th>
+                    <th>CO₂ Evitado</th>
+                    <th>Pontos</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ranking.map((item) => {
+                    const ehUsuarioAtual = item.id === usuario?.id;
+                    return (
+                      <tr
+                        key={item.id}
+                        className={ehUsuarioAtual ? 'ranking-highlight' : ''}
+                      >
+                        <td>
+                          <span className="medal-badge">#{item.posicao}</span>
+                        </td>
+                        <td>
+                          {item.nome} {ehUsuarioAtual ? '(Você)' : ''}
+                        </td>
+                        <td>{item.coletasConcluidas}</td>
+                        <td>{item.pesoTotalKg} kg</td>
+                        <td>{item.co2EvitadoKg} kg</td>
+                        <td>
+                          <strong>{item.pontos} pts</strong>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
       </main>
     </>
   );

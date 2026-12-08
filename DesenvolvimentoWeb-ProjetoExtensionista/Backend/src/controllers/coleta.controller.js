@@ -1,3 +1,4 @@
+import { calcularPontosColeta } from '../config/impacto.js';
 import prisma from '../config/prisma.js';
 
 const MATERIAIS_VALIDOS = ['PLASTICO', 'PAPEL', 'VIDRO', 'METAL', 'ELETRONICO'];
@@ -270,11 +271,13 @@ export async function concluirColeta(req, res) {
     if (!coleta) {
       return res.status(404).json({ mensagem: 'Coleta não encontrada.' });
     }
+
     if (coleta.catadorId !== req.usuario.id) {
       return res.status(403).json({
         mensagem: 'Apenas o catador que aceitou a coleta pode concluí-la.'
       });
     }
+
     if (coleta.status !== 'ACEITA') {
       return res.status(409).json({
         mensagem: `Apenas coletas ACEITAS podem ser concluídas (status atual: ${coleta.status}).`
@@ -303,48 +306,40 @@ export async function concluirColeta(req, res) {
       }
     }
 
-    const totalKG = coleta.materiais.reduce(
-        (acc,item) => acc + mapaPesos.get(item.material),
-        0
-    );
+  let totalKgTransacao = 0;
+    for (const item of coleta.materiais) {
+      totalKgTransacao += mapaPesos.get(item.material);
+    }
+    const pontosGanhos = calcularPontosColeta(totalKgTransacao);
 
-    const pontosGerados = Math.round(totalKG * 20);
-
-    await prisma.$transaction(async (tx) => {
-      for (const item of coleta.materiais) {
-        await tx.coletaMaterial.update({
+    await prisma.$transaction([
+      ...coleta.materiais.map((item) =>
+        prisma.coletaMaterial.update({
           where: { id: item.id },
-          data: {pesoKG: mapaPesos.get(item.material)}
-        });
-      }
-      const atualizacao = await tx.coleta.updateMany({
-        where: {
-          id: coletaId,
-          status: 'ACEITA',
-        },
+          data: { pesoKg: mapaPesos.get(item.material) }
+        })
+      ),
+      prisma.coleta.update({
+        where: { id: coletaId },
         data: {
           status: 'CONCLUIDA',
           concluidaEm: new Date()
         }
-      });
-      if (atualizacao.count !== 1) {
-        throw new Error('COLETA_JA_CONCLUIDA');
-      }
-
-      await tx.usuario.update({
-        where: { id: coleta.moradorId},
+      }),
+      prisma.usuario.update({
+        where: { id: coleta.moradorId },
         data: {
-          pontuacao: { increment: pontosGerados},
-          contribuicao: {increment: totalKG}
+          pontos: { increment: pontosGanhos }
         }
-      });
-    });
-
+      })
+    ]);
+    
     const concluida = await prisma.coleta.findUnique({
       where: { id: coletaId },
       include: { materiais: true }
     });
 
+    const totalKg = concluida.materiais.reduce((acc, m) => acc + (m.pesoKg || 0), 0);
 
     return res.status(200).json({
       mensagem: 'Coleta concluída com sucesso.',
