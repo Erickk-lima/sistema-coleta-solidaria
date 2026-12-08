@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import authRouter from './routes/auth.router.js';
+import authRouter from './routes/user.router.js';
 import coletaRouter from './routes/coleta.router.js';
 
 const router = Router();
