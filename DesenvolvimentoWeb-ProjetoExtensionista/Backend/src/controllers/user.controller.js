@@ -143,7 +143,9 @@ export async function perfilAtual(req, res) {
         nome: true,
         email: true,
         perfil: true,
-        criadoEm: true
+        criadoEm: true,
+        pontuacao: true,
+        contribuicao: true
       }
     });
 
@@ -153,7 +155,17 @@ export async function perfilAtual(req, res) {
       });
     }
 
-    return res.status(200).json({ usuario });
+    const pontuacao = usuario.pontuacao ?? null;
+    const contribuicao = Number(usuario.contribuicao ?? null);
+
+    const gamificacao = calcularProgresso(pontuacao);
+
+    return res.status(200).json({
+      usuario,
+      pontuacao,
+      contribuicao,
+      gamificacao,
+    });
   } catch (error) {
     console.error('Erro ao buscar perfil:', error);
     return res.status(500).json({

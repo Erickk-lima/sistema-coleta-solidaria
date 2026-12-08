@@ -332,7 +332,7 @@ export async function concluirColeta(req, res) {
       }
 
       await tx.usuario.update({
-        where: { id: coleta.catadorId},
+        where: { id: coleta.moradorId},
         data: {
           pontuacao: { increment: pontosGerados},
           contribuicao: {increment: totalKG}
