@@ -37,6 +37,7 @@ model Usuario {
   coletasMorador Coleta[] @relation("ColetasMorador")
   coletasCatador Coleta[] @relation("ColetasCatador")
   pontuacao      Int?
+  contribuicao   Decimal? @db.Decimal(10, 2)
 
   @@map("usuarios")
 }
@@ -64,7 +65,7 @@ model ColetaMaterial {
   id       Int          @id @default(autoincrement())
   coletaId Int          @map("coleta_id")
   material TipoMaterial
-  pesoKg   Float?       @map("peso_kg")
+  pesoKg   Decimal?     @db.Decimal(10, 2) @map("peso_kg")
   coleta   Coleta       @relation(fields: [coletaId], references: [id], onDelete: Cascade)
   pontos   Int          @default(10)
 
