@@ -28,14 +28,16 @@ enum TipoMaterial {
 }
 
 model Usuario {
-  id               Int      @id @default(autoincrement())
-  nome             String   @db.VarChar(120)
-  email            String   @unique @db.VarChar(150)
-  senhaHash        String   @map("senha_hash") @db.VarChar(255)
-  perfil           Perfil
-  criadoEm         DateTime @default(now()) @map("criado_em")
-  coletasMorador   Coleta[] @relation("ColetasMorador")
-  coletasCatador   Coleta[] @relation("ColetasCatador")
+  id             Int      @id @default(autoincrement())
+  nome           String   @db.VarChar(120)
+  email          String   @unique @db.VarChar(150)
+  senhaHash      String   @map("senha_hash") @db.VarChar(255)
+  perfil         Perfil
+  criadoEm       DateTime @default(now()) @map("criado_em")
+  coletasMorador Coleta[] @relation("ColetasMorador")
+  coletasCatador Coleta[] @relation("ColetasCatador")
+  pontuacao      Int?
+  contribuicao   Int?
 
   @@map("usuarios")
 }
