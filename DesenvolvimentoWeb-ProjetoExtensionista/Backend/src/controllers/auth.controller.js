@@ -165,7 +165,7 @@ export async function perfilAtual(req, res) {
 export async function ranking(req, res){
   try {
     const moradores = await prisma.morador.findMany({
-      orderBy: [{ pontos: 'desc'} {impacto: 'desc'}],
+      orderBy: [{ pontos: 'desc'}, {impacto: 'desc'}],
       take: 50,
       select: {
         pontos: true,
